@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "vercel_entry.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "vercel_entry.py"
+    },
+    {
+      "src": "/health",
+      "dest": "vercel_entry.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "vercel_entry.py"
+    }
+  ],
+  "env": {
+    "PYTHONPATH": ".",
+    "FLASK_ENV": "production"
+  },
+  "functions": {
+    "vercel_entry.py": {
+      "maxDuration": 30
+    }
+  },
+  "build": {
+    "env": {
+      "PYTHONPATH": "."
+    }
+  }
+}

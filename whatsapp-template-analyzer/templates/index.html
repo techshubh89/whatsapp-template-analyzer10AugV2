@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Template Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 20px;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .main-content {
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-section h5 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .whatsapp-preview {
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #25d366;
+            position: relative;
+        }
+        
+        .whatsapp-preview::before {
+            content: "📱 WhatsApp Preview";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #25d366;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .whatsapp-message {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 80%;
+            position: relative;
+        }
+        
+        .whatsapp-message::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: -10px;
+            width: 0;
+            height: 0;
+            border: 10px solid transparent;
+            border-right-color: white;
+            border-bottom: 0;
+        }
+        
+        .whatsapp-time {
+            font-size: 11px;
+            color: #667781;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .sample-templates {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .sample-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            margin: 5px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .sample-btn:hover {
+            background: #1976d2;
+            transform: translateY(-1px);
+        }
+        
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .copy-btn:hover {
+            background: #218838;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner-border {
+            color: #667eea;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row main-container">
+            <!-- Sidebar -->
+            <div class="col-md-4 sidebar">
+                <h2 class="mb-4 text-center">
+                    <i class="fab fa-whatsapp text-success"></i>
+                    WhatsApp Template Analyzer
+                </h2>
+                
+                <form id="analysisForm">
+                    <div class="mb-3">
+                        <label for="rawTemplate" class="form-label">
+                            <i class="fas fa-edit"></i> Template Content
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="rawTemplate" 
+                            rows="6" 
+                            placeholder="Paste your WhatsApp template here..."
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="brandContext" class="form-label">
+                            <i class="fas fa-building"></i> Brand Context (Optional)
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="brandContext" 
+                            rows="3" 
+                            placeholder="Describe your brand, industry, target audience..."
+                        ></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-lightbulb"></i> Sample Templates
+                        </label>
+                        <div class="sample-templates">
+                            <button type="button" class="sample-btn" onclick="loadSample('marketing')">
+                                📢 Marketing
+                            </button>
+                            <button type="button" class="sample-btn" onclick="loadSample('order')">
+                                🛒 Order Confirmation
+                            </button>
+                            <button type="button" class="sample-btn" onclick="loadSample('support')">
+                                🆘 Customer Support
+                            </button>
+                            <button type="button" class="sample-btn" onclick="loadSample('reminder')">
+                                ⏰ Reminder
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Analyze Template
+                    </button>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Analyzing template...</p>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-8 main-content">
+                <h3 class="mb-4">
+                    <i class="fas fa-chart-line"></i> Analysis Results
+                </h3>
+                
+                <!-- WhatsApp Preview Section -->
+                <div class="whatsapp-preview" id="whatsappPreview" style="display: none;">
+                    <h5><i class="fab fa-whatsapp text-success"></i> How it will appear on WhatsApp:</h5>
+                    <div id="whatsappMessageContent"></div>
+                </div>
+                
+                <!-- Results will be populated here -->
+                <div id="resultsContainer"></div>
+                
+                <!-- Action Buttons -->
+                <div id="actionButtons" style="display: none;" class="mt-4">
+                    <button class="btn btn-success me-2" onclick="copyResults()">
+                        <i class="fas fa-copy"></i> Copy Results
+                    </button>
+                    <button class="btn btn-info me-2" onclick="exportJSON()">
+                        <i class="fas fa-download"></i> Export JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentResults = null;
+
+        document.getElementById('analysisForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const rawTemplate = document.getElementById('rawTemplate').value;
+            const brandContext = document.getElementById('brandContext').value;
+            
+            if (!rawTemplate.trim()) {
+                alert('Please enter a template to analyze.');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsContainer').innerHTML = '';
+            document.getElementById('whatsappPreview').style.display = 'none';
+            document.getElementById('actionButtons').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        raw_template: rawTemplate,
+                        brand_context: brandContext
+                    })
+                });
+                
+                const results = await response.json();
+                
+                if (response.ok) {
+                    currentResults = results;
+                    displayResults(results);
+                    displayWhatsAppPreview(rawTemplate);
+                    document.getElementById('actionButtons').style.display = 'block';
+                } else {
+                    throw new Error(results.error || 'Analysis failed');
+                }
+            } catch (error) {
+                document.getElementById('resultsContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        function displayResults(results) {
+            const container = document.getElementById('resultsContainer');
+            
+            let html = '';
+            
+            // Variables Section
+            if (results.variables && results.variables.length > 0) {
+                html += `
+                    <div class="result-section">
+                        <h5><i class="fas fa-tags"></i> Template Variables</h5>
+                        <div class="row">
+                            ${results.variables.map(variable => `
+                                <div class="col-md-6 mb-2">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <strong>${variable.name}</strong>
+                                            <br><small class="text-muted">${variable.description || 'No description'}</small>
+                                            <button class="copy-btn" onclick="copyToClipboard('{{${variable.name}}}')">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Classification Section
+            if (results.classification) {
+                html += `
+                    <div class="result-section">
+                        <h5><i class="fas fa-tag"></i> Template Classification</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Category:</strong> ${results.classification.category || 'N/A'}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Type:</strong> ${results.classification.type || 'N/A'}
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Description:</strong> ${results.classification.description || 'N/A'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Policy Compliance Section
+            if (results.policy_compliance) {
+                html += `
+                    <div class="result-section">
+                        <h5><i class="fas fa-shield-alt"></i> Policy Compliance</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Status:</strong> 
+                                <span class="badge ${results.policy_compliance.status === 'compliant' ? 'bg-success' : 'bg-warning'}">
+                                    ${results.policy_compliance.status || 'N/A'}
+                                </span>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Score:</strong> ${results.policy_compliance.score || 'N/A'}
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Issues:</strong> ${results.policy_compliance.issues?.join(', ') || 'None detected'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Template Variants Section
+            if (results.template_variants && results.template_variants.length > 0) {
+                html += `
+                    <div class="result-section">
+                        <h5><i class="fas fa-layer-group"></i> Template Variants</h5>
+                        ${results.template_variants.map((variant, index) => `
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <h6>Variant ${index + 1}: ${variant.name}</h6>
+                                    <p>${variant.description}</p>
+                                    <button class="copy-btn" onclick="copyToClipboard('${variant.content}')">
+                                        <i class="fas fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            // Strategy Recommendations Section
+            if (results.strategy_recommendations) {
+                html += `
+                    <div class="result-section">
+                        <h5><i class="fas fa-lightbulb"></i> Strategy Recommendations</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Engagement Score:</strong> ${results.strategy_recommendations.engagement_score || 'N/A'}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Conversion Potential:</strong> ${results.strategy_recommendations.conversion_potential || 'N/A'}
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Recommendations:</strong>
+                            <ul>
+                                ${results.strategy_recommendations.recommendations?.map(rec => `<li>${rec}</li>`).join('') || '<li>No specific recommendations</li>'}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function displayWhatsAppPreview(template) {
+            const previewContainer = document.getElementById('whatsappPreview');
+            const messageContent = document.getElementById('whatsappMessageContent');
+            
+            // Create WhatsApp-style message
+            const currentTime = new Date().toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            
+            messageContent.innerHTML = `
+                <div class="whatsapp-message">
+                    <div>${template.replace(/\n/g, '<br>')}</div>
+                    <div class="whatsapp-time">${currentTime}</div>
+                </div>
+            `;
+            
+            previewContainer.style.display = 'block';
+        }
+
+        function loadSample(type) {
+            const samples = {
+                marketing: `Fresh produce alert! 🌱
+
+Hi there! Get 15% off your first same-day delivery order! 
+
+Use code FRESH15 at checkout. Order now and get the best locally-sourced fruits and veggies delivered right to your door! 🍎🥬
+
+Start shopping today!`,
+                
+                order: `Order confirmed! ✅
+
+You've ordered 1 x Fresh Fruit Basket (Seasonal Selection) with same-day delivery.
+
+Order number: J872893
+Your order total is $25.00
+
+Delivery time: 12:00 PM - 1:00 PM
+
+Track your order below!`,
+                
+                support: `Hi! We're here to help! 🆘
+
+How can we assist you today? You can:
+
+• Check order status
+• Report an issue
+• Request a refund
+• Get product info
+
+We typically respond within 2 hours.`,
+                
+                reminder: `Don't forget! ⏰
+
+Your appointment is tomorrow at 2:00 PM.
+
+Location: 123 Main Street
+Duration: 1 hour
+
+Please arrive 10 minutes early.
+
+Need to reschedule? Reply with "RESCHEDULE"`
+            };
+            
+            document.getElementById('rawTemplate').value = samples[type] || '';
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const button = event.target.closest('.copy-btn');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                button.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.background = '#28a745';
+                }, 2000);
+            });
+        }
+
+        function copyResults() {
+            if (currentResults) {
+                const formattedResults = formatResultsForCopy(currentResults);
+                copyToClipboard(formattedResults);
+            }
+        }
+
+        function exportJSON() {
+            if (currentResults) {
+                const dataStr = JSON.stringify(currentResults, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'whatsapp_analysis.json';
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function formatResultsForCopy(results) {
+            let formatted = 'WhatsApp Template Analysis Results\n';
+            formatted += '=====================================\n\n';
+            
+            if (results.variables) {
+                formatted += 'Variables:\n';
+                results.variables.forEach(v => {
+                    formatted += `- ${v.name}: ${v.description || 'No description'}\n`;
+                });
+                formatted += '\n';
+            }
+            
+            if (results.classification) {
+                formatted += `Classification: ${results.classification.category} - ${results.classification.type}\n`;
+                formatted += `Description: ${results.classification.description}\n\n`;
+            }
+            
+            if (results.policy_compliance) {
+                formatted += `Policy Compliance: ${results.policy_compliance.status} (Score: ${results.policy_compliance.score})\n`;
+                if (results.policy_compliance.issues) {
+                    formatted += `Issues: ${results.policy_compliance.issues.join(', ')}\n`;
+                }
+                formatted += '\n';
+            }
+            
+            if (results.strategy_recommendations) {
+                formatted += `Engagement Score: ${results.strategy_recommendations.engagement_score}\n`;
+                formatted += `Conversion Potential: ${results.strategy_recommendations.conversion_potential}\n`;
+                if (results.strategy_recommendations.recommendations) {
+                    formatted += 'Recommendations:\n';
+                    results.strategy_recommendations.recommendations.forEach(rec => {
+                        formatted += `- ${rec}\n`;
+                    });
+                }
+            }
+            
+            return formatted;
+        }
+    </script>
+</body>
+</html>
